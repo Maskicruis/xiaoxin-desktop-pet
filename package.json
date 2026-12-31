@@ -1,0 +1,70 @@
+{
+  "name": "anime-desktop-pet",
+  "version": "0.2.0",
+  "description": "XiaoXin desktop companion with DeepSeek tool calling, local skills and WeChat.",
+  "repository": "github:Maskicruis/xiaoxin-desktop-pet",
+  "main": "src/main.js",
+  "scripts": {
+    "postinstall": "node scripts/vendor.js && node scripts/electron-runtime.js",
+    "test:ui": "electron tests/smoke.cjs",
+    "start": "electron .",
+    "dev": "electron .",
+    "validate": "node scripts/validate.js",
+    "test": "node --test tests/*.test.js",
+    "build:win": "electron-builder --win portable --publish never"
+  },
+  "keywords": [
+    "desktop-pet",
+    "electron",
+    "anime",
+    "llm"
+  ],
+  "author": "",
+  "license": "MIT",
+  "build": {
+    "appId": "local.codex.anime-desktop-pet",
+    "productName": "AnimeDesktopPet",
+    "directories": {
+      "output": "release"
+    },
+    "publish": null,
+    "electronDist": "node_modules/electron/dist",
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "skills/**/*",
+      "tts/*.py",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "tts/*.py",
+      "node_modules/sql.js/dist/sql-wasm.wasm"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/characters/lake-girl/icon.ico"
+    },
+    "portable": {
+      "artifactName": "AnimeDesktopPet-${version}-portable.exe"
+    }
+  },
+  "devDependencies": {
+    "@electron/get": "5.0.0",
+    "electron": "^42.3.3",
+    "electron-builder": "^26.15.2",
+    "pixi-live2d-display": "^0.4.0",
+    "pixi.js": "^6.5.10"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "sql.js": "^1.14.1"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "add_knowledge_edge",
+  "type": "builtin",
+  "description": "向本地知识图谱写入实体关系，用于构建 Persona、Memory 和 Manual。",
+  "parameters": {
+    "from": "起点实体",
+    "relation": "关系",
+    "to": "终点实体",
+    "note": "可选说明"
+  }
+}

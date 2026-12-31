@@ -1,0 +1,16 @@
+{
+  "name": "translate_text",
+  "description": "跟随翻译 / 文本翻译技能。可由智能体调用，也可通过 Ctrl+Shift+T 对鼠标选中文本触发。",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string"
+      },
+      "targetLanguage": {
+        "type": "string"
+      }
+    },
+    "required": ["text"]
+  }
+}

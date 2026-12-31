@@ -1,0 +1,9 @@
+{
+  "name": "web_search",
+  "type": "builtin",
+  "description": "联网搜索并读取网页摘要，适合查找最新资料、政策、新闻、价格和可验证来源。",
+  "parameters": {
+    "query": "搜索关键词或问题",
+    "limit": "结果数量，1 到 5"
+  }
+}

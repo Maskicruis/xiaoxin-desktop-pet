@@ -1,0 +1,9 @@
+{
+  "name": "remember_fact",
+  "type": "builtin",
+  "description": "把用户偏好、长期事实或重要约定写入长期记忆。",
+  "parameters": {
+    "content": "需要记住的事实",
+    "tags": "可选标签数组"
+  }
+}

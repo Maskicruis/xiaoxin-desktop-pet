@@ -1,0 +1,20 @@
+{
+  "name": "custom_wechat_send_message",
+  "description": "通过用户自己的 ClawBot/OpenClaw、Python 或自动化脚本发送微信消息。",
+  "command": "python",
+  "argsTemplate": ["C:/tools/send_wechat.py", "{{contact}}", "{{message}}"],
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "contact": {
+        "type": "string",
+        "description": "联系人、群聊名称或 ClawBot 会话 ID"
+      },
+      "message": {
+        "type": "string",
+        "description": "要发送的内容"
+      }
+    },
+    "required": ["contact", "message"]
+  }
+}

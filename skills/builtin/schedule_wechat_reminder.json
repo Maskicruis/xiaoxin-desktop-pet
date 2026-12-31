@@ -1,0 +1,19 @@
+{
+  "name": "schedule_wechat_reminder",
+  "description": "日历日程提醒技能。设定时间、人物和内容，到点后通过 ClawBot / OpenClaw 微信发送提醒。",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "dueAt": {
+        "type": "string"
+      },
+      "contact": {
+        "type": "string"
+      },
+      "message": {
+        "type": "string"
+      }
+    },
+    "required": ["dueAt", "message"]
+  }
+}

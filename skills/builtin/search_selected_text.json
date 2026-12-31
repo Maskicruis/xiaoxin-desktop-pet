@@ -1,0 +1,16 @@
+{
+  "name": "search_selected_text",
+  "description": "跟随搜索技能。选中文本后联网搜索并解释，适合阅读报告、撰写材料、理解陌生概念或查找资料来源。",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string"
+      },
+      "limit": {
+        "type": "integer"
+      }
+    },
+    "required": ["text"]
+  }
+}

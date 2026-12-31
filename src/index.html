@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>小昕桌宠</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main id="app" class="pet-app">
+      <section id="bubble" class="bubble hidden" aria-live="polite">
+        <div id="bubbleText" class="bubble-text"></div>
+      </section>
+
+      <section id="chatPanel" class="chat-panel hidden" aria-label="设置">
+        <header id="panelHeader" class="panel-header drag-handle">
+          <div class="tabs settings-tabs" role="tablist">
+            <button id="settingsTab" class="tab active" type="button">AI 模型</button>
+            <button id="roleTab" class="tab" type="button">角色</button>
+            <button id="voiceTab" class="tab" type="button">语音</button>
+            <button id="platformTab" class="tab" type="button">平台</button>
+            <button id="skillsTab" class="tab" type="button">技能</button>
+          </div>
+          <button id="closePanelButton" class="icon-button" type="button" aria-label="关闭">×</button>
+        </header>
+
+        <form id="settingsForm" class="settings-form drag-block">
+          <section id="settingsView" class="panel-view active">
+            <div class="settings-section-title">模型连接</div>
+            <label>
+              <span>服务商</span>
+              <select id="providerSelect">
+                <option value="deepseek">DeepSeek</option>
+              </select>
+            </label>
+            <label>
+              <span>API 地址</span>
+              <input id="baseUrlInput" readonly placeholder="https://api.deepseek.com" />
+            </label>
+            <label>
+              <span>模型名</span>
+              <select id="modelInput">
+                <option value="deepseek-flash">DeepSeek Flash</option>
+                <option value="deepseek-v4-pro">DeepSeek V4 Pro</option>
+                <option value="deepseek-v4-flash">DeepSeek V4 Flash</option>
+              </select>
+            </label>
+            <label>
+              <span>API Key</span>
+              <input id="apiKeyInput" type="password" autocomplete="off" placeholder="本地保存" />
+            </label>
+            <label>
+              <span>温度</span>
+              <input id="temperatureInput" type="range" min="0" max="1.5" step="0.1" />
+            </label>
+            <label>
+              <span>输出长度</span>
+              <input id="maxTokensInput" type="number" min="256" max="128000" step="1" placeholder="1200" />
+            </label>
+            <div class="settings-row checkbox-row">
+              <span>开机启动</span>
+              <label class="inline-check">
+                <input id="autoLaunchInput" type="checkbox" />
+                <span>开机后自动启动小昕</span>
+              </label>
+            </div>
+            <label class="prompt-row">
+              <span>角色提示词</span>
+              <textarea id="systemPromptInput" rows="4"></textarea>
+            </label>
+
+            <div class="settings-section-title">智能体模式</div>
+            <div class="settings-row compact-control-row">
+              <span>对话模式</span>
+              <button id="assistantModeButton" class="mode-toggle" type="button" aria-pressed="false" title="纯大模型模式">模型</button>
+            </div>
+            <label>
+              <span>智能体</span>
+              <select id="agentEngineSelect">
+                <option value="deepseek">DeepSeek 智能体</option>
+              </select>
+            </label>
+            <div class="settings-row checkbox-row">
+              <span>联网助理</span>
+              <label class="inline-check">
+                <input id="webSearchEnabledInput" type="checkbox" />
+                <span>自动搜索网页资料</span>
+              </label>
+            </div>
+            <div class="settings-row checkbox-row">
+              <span>搜索条数</span>
+              <label class="inline-check">
+                <input id="searchResultLimitEnabledInput" type="checkbox" />
+                <span>限制最大条数</span>
+              </label>
+            </div>
+            <div class="settings-row checkbox-row">
+              <span>最大条数</span>
+              <input id="searchResultLimitInput" type="number" min="1" step="1" placeholder="默认 25" />
+            </div>
+            <label>
+              <span>最大轮数</span>
+              <input id="reactMaxRoundsInput" type="number" min="1" max="100" step="1" />
+            </label>
+            <div class="settings-section-title">版本更新</div>
+            <label class="inline-check">
+              <input id="checkUpdatesInput" type="checkbox" />
+              <span>自动检查稳定版更新</span>
+            </label>
+            <button id="checkUpdatesButton" type="button" class="wide-button">检查更新</button>
+            <div id="updateStatus" role="status" class="connection-status"></div>
+          </section>
+
+          <section id="roleView" class="panel-view">
+            <label class="inline-check">
+              <input id="livelyInput" type="checkbox" />
+              <span>视线跟随与语音动作</span>
+            </label>
+            <div id="characterList" class="character-list"></div>
+            <button id="reloadCharactersButton" class="wide-button" type="button">刷新并切换角色</button>
+          </section>
+
+          <section id="voiceView" class="panel-view">
+            <div class="settings-section-title">朗读与语音</div>
+            <div class="settings-row checkbox-row">
+              <span>语音回复</span>
+              <label class="inline-check">
+                <input id="speakRepliesInput" type="checkbox" />
+                <span>朗读小昕回复</span>
+              </label>
+            </div>
+            <div class="settings-row compact-control-row">
+              <span>朗读开关</span>
+              <button id="voiceButton" class="voice-button" type="button" aria-pressed="false" aria-label="朗读开关" title="朗读开关">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 1 0 6 0V6a3 3 0 0 0-3-3Z" />
+                  <path d="M5 11a7 7 0 0 0 14 0" />
+                  <path d="M12 18v3" />
+                  <path d="M9 21h6" />
+                </svg>
+                <span id="voiceModeLabel">静默</span>
+              </button>
+            </div>
+            <div class="settings-row checkbox-row asr-only">
+              <span>语音唤醒</span>
+              <label class="inline-check">
+                <input id="voiceEnabledInput" type="checkbox" />
+                <span>监听唤醒词</span>
+              </label>
+            </div>
+            <label class="asr-only">
+              <span>唤醒词</span>
+              <input id="wakeWordInput" placeholder="你好小昕" />
+            </label>
+            <label class="asr-only">
+              <span>识别语言</span>
+              <select id="voiceLanguageSelect">
+                <option value="zh-CN">中文</option>
+                <option value="en-US">English</option>
+              </select>
+            </label>
+
+            <div class="settings-section-title">TTS 引擎</div>
+            <label>
+              <span>TTS 引擎</span>
+              <select id="ttsProviderSelect">
+                <option value="edge-tts">Edge-TTS 女声</option>
+                <option value="gpt-sovits">GPT-SoVITS API</option>
+                <option value="browser">系统语音</option>
+              </select>
+            </label>
+            <label class="tts-edge-only">
+              <span>Edge 声音</span>
+              <select id="ttsEdgeVoiceSelect">
+                <option value="zh-CN-XiaoxiaoNeural">晓晓 Xiaoxiao</option>
+                <option value="zh-CN-XiaoyiNeural">晓伊 Xiaoyi</option>
+                <option value="zh-CN-XiaobeiNeural">晓北 Xiaobei</option>
+                <option value="zh-CN-XiaoniNeural">晓妮 Xiaoni</option>
+                <option value="zh-CN-XiaohanNeural">晓涵 Xiaohan</option>
+                <option value="zh-CN-XiaomengNeural">晓梦 Xiaomeng</option>
+              </select>
+            </label>
+            <label class="tts-edge-only">
+              <span>语速</span>
+              <input id="ttsEdgeRateInput" placeholder="+0%" />
+            </label>
+            <label class="tts-edge-only">
+              <span>音调</span>
+              <input id="ttsEdgePitchInput" placeholder="+0Hz" />
+            </label>
+            <label class="tts-gpt-only">
+              <span>API 地址</span>
+              <input id="ttsApiUrlInput" placeholder="http://127.0.0.1:9880" />
+            </label>
+            <label class="tts-qwen-only">
+              <span>TTS 模式</span>
+              <select id="ttsRuntimeSelect">
+                <option value="server">本地常驻服务</option>
+                <option value="process">单次脚本</option>
+              </select>
+            </label>
+            <label class="tts-qwen-only">
+              <span>Python 命令</span>
+              <input id="ttsCommandInput" placeholder="python" />
+            </label>
+            <label class="tts-qwen-only tts-process-only">
+              <span>TTS 脚本</span>
+              <input id="ttsScriptPathInput" placeholder="本地 TTS 脚本路径" />
+            </label>
+            <label class="tts-qwen-only tts-server-only">
+              <span>服务端口</span>
+              <input id="ttsServerPortInput" type="number" min="1024" max="65535" step="1" />
+            </label>
+            <div class="settings-row checkbox-row tts-gpt-only tts-qwen-only tts-server-only">
+              <span>服务启动</span>
+              <label class="inline-check">
+                <input id="ttsAutoStartServerInput" type="checkbox" />
+                <span>自动启动本地 TTS 服务</span>
+              </label>
+            </div>
+            <label class="tts-qwen-only">
+              <span>TTS 模型</span>
+              <input id="ttsModelInput" placeholder="本地 TTS 模型" />
+            </label>
+            <label class="tts-gpt-only">
+              <span>克隆音频</span>
+              <input id="ttsReferenceAudioPathInput" placeholder="tts/reference/sample.wav" />
+            </label>
+            <label class="prompt-row tts-gpt-only">
+              <span>参考文本</span>
+              <textarea id="ttsReferenceTextInput" rows="3" placeholder="参考音频对应文字；留空则使用 zero-shot。"></textarea>
+            </label>
+            <label class="tts-gpt-only">
+              <span>文本语言</span>
+              <select id="ttsTextLangSelect">
+                <option value="zh">中文</option>
+                <option value="en">English</option>
+                <option value="ja">日本语</option>
+                <option value="ko">한국어</option>
+                <option value="yue">粤语</option>
+              </select>
+            </label>
+            <label class="tts-gpt-only">
+              <span>参考语言</span>
+              <select id="ttsPromptLangSelect">
+                <option value="zh">中文</option>
+                <option value="en">English</option>
+                <option value="ja">日本语</option>
+                <option value="ko">한국어</option>
+                <option value="yue">粤语</option>
+              </select>
+            </label>
+            <label class="tts-gpt-only">
+              <span>切分方式</span>
+              <select id="ttsTextSplitMethodSelect">
+                <option value="cut5">cut5</option>
+                <option value="cut0">cut0</option>
+                <option value="cut1">cut1</option>
+                <option value="cut2">cut2</option>
+                <option value="cut3">cut3</option>
+                <option value="cut4">cut4</option>
+              </select>
+            </label>
+            <label class="tts-gpt-only">
+              <span>流式模式</span>
+              <select id="ttsStreamingModeSelect">
+                <option value="0">关闭</option>
+                <option value="1">高质量片段</option>
+                <option value="2">中等流式</option>
+                <option value="3">快速流式</option>
+              </select>
+            </label>
+            <label class="tts-gpt-only">
+              <span>语速</span>
+              <input id="ttsSpeedFactorInput" type="number" min="0.5" max="2" step="0.05" />
+            </label>
+            <label class="tts-gpt-only">
+              <span>批大小</span>
+              <input id="ttsBatchSizeInput" type="number" min="1" max="8" step="1" />
+            </label>
+            <label class="tts-gpt-only">
+              <span>GPT 权重</span>
+              <input id="ttsGptWeightsPathInput" placeholder="可选：*.ckpt" />
+            </label>
+            <label class="tts-gpt-only">
+              <span>SoVITS 权重</span>
+              <input id="ttsSovitsWeightsPathInput" placeholder="可选：*.pth" />
+            </label>
+            <label class="tts-qwen-only">
+              <span>TTS 设备</span>
+              <select id="ttsDeviceSelect">
+                <option value="auto">Auto</option>
+                <option value="cuda:0">CUDA</option>
+                <option value="cpu">CPU</option>
+              </select>
+            </label>
+            <label class="tts-gpt-only">
+              <span>TTS 超时</span>
+              <input id="ttsTimeoutSecondsInput" type="number" min="30" max="1200" step="30" />
+            </label>
+            <div class="settings-row checkbox-row tts-gpt-only">
+              <span>失败回退</span>
+              <label class="inline-check">
+                <input id="ttsFallbackToSystemInput" type="checkbox" />
+                <span>失败时使用系统语音</span>
+              </label>
+            </div>
+            <div id="voiceStatus" class="connection-status voice-status" aria-live="polite"></div>
+          </section>
+
+          <section id="platformView" class="panel-view">
+            <div class="settings-section-title">平台连接</div>
+            <label class="inline-check">
+              <input id="weixinOnlineInput" type="checkbox" />
+              <span>微信 ClawBot 自动上线</span>
+            </label>
+            <div id="weixinState" role="status" class="connection-status"></div>
+            <label>
+              <span>平台</span>
+              <select id="platformProviderSelect">
+                <option value="openclaw-weixin">ClawBot / OpenClaw 微信</option>
+                <option value="http-bridge">通用 HTTP 回调</option>
+              </select>
+            </label>
+            <div class="settings-row checkbox-row">
+              <span>消息接收</span>
+              <label class="inline-check">
+                <input id="mobileBridgeEnabledInput" type="checkbox" />
+                <span>开启本地回调接口</span>
+              </label>
+            </div>
+            <label>
+              <span>桥接端口</span>
+              <input id="mobileBridgePortInput" type="number" min="1024" max="65535" step="1" />
+            </label>
+            <label>
+              <span>桥接令牌</span>
+              <input id="mobileBridgeTokenInput" autocomplete="off" placeholder="保存后自动生成" />
+            </label>
+            <label>
+              <span>来源名称</span>
+              <input id="mobileBridgeSourceLabelInput" placeholder="ClawBot 微信" />
+            </label>
+            <label>
+              <span>扫码命令</span>
+              <input id="clawBotInstallCommandInput" placeholder="npx 或完整路径" />
+            </label>
+            <label>
+              <span>网关命令</span>
+              <input id="openClawCommandInput" placeholder="openclaw 或完整路径" />
+            </label>
+            <label>
+              <span>回调地址</span>
+              <input id="mobileBridgeEndpointInput" readonly value="保存后按端口生成" />
+            </label>
+            <div class="platform-actions">
+              <button id="openClawLoginButton" type="button">安装/扫码连接</button>
+              <button id="openClawGatewayRestartButton" type="button">后台启动/重启网关</button>
+              <button id="platformRefreshStatusButton" type="button">刷新状态</button>
+              <button id="platformLoopbackTestButton" type="button">本机测试</button>
+            </div>
+
+            <div class="platform-card platform-qr-card">
+              <div class="platform-card-title">微信扫码登录</div>
+              <div id="openClawLoginStatus" class="platform-status-summary">点击“安装/扫码连接”后，二维码或登录提示会显示在这里。</div>
+              <pre id="openClawLoginOutput" class="platform-login-output" aria-label="ClawBot 微信扫码登录输出"></pre>
+            </div>
+
+            <div class="platform-card platform-status-card">
+              <div class="platform-card-title">实时连接状态</div>
+              <div id="platformStatusSummary" class="platform-status-summary">尚未刷新状态。</div>
+              <div class="platform-status-grid">
+                <span>本地桥接</span>
+                <strong id="mobileBridgeStatusText">未知</strong>
+                <span>OpenClaw</span>
+                <strong id="openClawStatusText">未知</strong>
+                <span>最近请求</span>
+                <strong id="mobileBridgeLastRequestText">暂无</strong>
+                <span>最后错误</span>
+                <strong id="mobileBridgeLastErrorText">暂无</strong>
+              </div>
+              <pre id="openClawStatusOutput" class="platform-status-output"></pre>
+            </div>
+
+            <div class="platform-card">
+              <div class="platform-card-title">ClawBot / OpenClaw 接入步骤</div>
+              <ol class="command-list">
+                <li>点击“安装/扫码连接”，桌宠会自动检查 node、npm、npx 和 openclaw。</li>
+                <li>缺少 openclaw 时会自动安装到桌宠工具目录，不污染项目源码。</li>
+                <li>桌宠会安装/修复 openclaw-weixin 插件，然后直接执行 OpenClaw 微信登录命令。</li>
+                <li>手机微信里的 ClawBot 页面点击“开始扫一扫”，扫描上方区域显示的二维码或按备用链接完成连接。</li>
+                <li>扫码流程结束后会自动同步模型配置并后台重启网关。</li>
+              </ol>
+            </div>
+          </section>
+
+          <section id="skillsView" class="panel-view">
+            <div class="settings-section-title">技能库</div>
+            <div class="skills-grid">
+              <div class="skill-card">
+                <strong>网页检索</strong>
+                <span>根据问题搜索网页并把资料交给模型继续推理。</span>
+              </div>
+              <div class="skill-card">
+                <strong>长期记忆</strong>
+                <span>记录偏好、事实和知识图谱边，后续对话可继续调用。</span>
+              </div>
+              <div class="skill-card">
+                <strong>DeepSeek 智能体</strong>
+                <span>按任务调用检索、翻译、记忆和日程等技能。</span>
+              </div>
+              <div class="skill-card">
+                <strong>微信发送</strong>
+                <span>可通过自定义脚本接入 ClawBot，把结果发回微信。</span>
+              </div>
+              <button id="knowledgeGraphButton" class="skill-card skill-button" type="button">
+                <strong>知识图谱</strong>
+                <span>用 Edge 打开长期记忆中的三元组关系图和明细表。</span>
+              </button>
+              <button id="followTranslateButton" class="skill-card skill-button" type="button">
+                <strong>跟随翻译</strong>
+                <span>选中任意软件里的文本后按 Ctrl+Shift+T，快速翻译选区内容。</span>
+              </button>
+              <button id="followSearchButton" class="skill-card skill-button" type="button">
+                <strong>跟随搜索</strong>
+                <span>选中文本后按 Ctrl+Shift+G，联网搜索并解释陌生概念、报告段落或资料来源。</span>
+              </button>
+              <button id="scheduleReminderButton" class="skill-card skill-button" type="button">
+                <strong>日历日程提醒</strong>
+                <span>设定时间、人物和提醒内容，到点后通过 ClawBot / OpenClaw 微信发送提醒。</span>
+              </button>
+              <button id="consumptionStoreButton" class="skill-card skill-button" type="button">
+                <strong>消费信息储存</strong>
+                <span>导入桌面消费记录，生成日、月、季度、年度消费看板。</span>
+              </button>
+              <button id="reviewStoreButton" class="skill-card skill-button" type="button">
+                <strong>小题复习</strong>
+                <span>自动整理题目、答案和解析，更新桌面复习目录下的小题复习.html。</span>
+              </button>
+              <button id="cleanupWorkspaceButton" class="skill-card skill-button danger-skill" type="button">
+                <strong>清理工作缓存</strong>
+                <span>一键清理过时脚本、日志、TTS 缓存和临时产物，保留近期成果与关键配置。</span>
+              </button>
+            </div>
+            <div class="platform-card">
+              <div class="platform-card-title">用户自定义技能</div>
+              <p class="settings-hint">把 JSON 技能文件放到 <code>%APPDATA%\anime-desktop-pet\skills</code>。程序启动时会读取这里和项目内 <code>skills/custom</code> 的技能定义。</p>
+              <p class="settings-hint">自定义技能支持通过 <code>command</code>、<code>argsTemplate</code>、<code>inputSchema</code> 暴露给智能体，适合接入微信、文件处理、工作流或内网系统。</p>
+            </div>
+          </section>
+
+          <div class="form-actions">
+            <button id="resetWindowButton" type="button">归位</button>
+            <button id="testConnectionButton" type="button">测试智能体</button>
+            <button type="submit">保存</button>
+          </div>
+          <div id="connectionStatus" class="connection-status" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section id="historyPanel" class="history-panel hidden" aria-label="历史对话">
+        <header class="history-header">
+          <div>
+            <strong>历史对话</strong>
+            <span id="historyCount" class="history-count">0 条</span>
+          </div>
+          <button id="historyDeleteDayButton" class="ghost-button danger-history" type="button" disabled>删除当天</button>
+          <button id="closeHistoryButton" class="icon-button" type="button" aria-label="关闭历史">×</button>
+        </header>
+        <div class="history-layout">
+          <aside id="historyDayList" class="history-day-list" aria-label="历史日期"></aside>
+          <section class="history-detail-panel">
+            <div id="historyCurrentDate" class="history-current-date">选择一个日期</div>
+            <div id="historyList" class="history-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <form id="chatForm" class="chat-dock drag-block" aria-label="桌宠对话输入">
+        <textarea id="messageInput" autocomplete="off" maxlength="1800" rows="2" placeholder="让 DeepSeek 智能体帮你做事"></textarea>
+        <button id="stopButton" class="stop-button" type="button" disabled title="停止生成/操作">停止</button>
+        <button id="sendButton" type="submit">发送</button>
+      </form>
+
+      <button id="quickSettingsButton" class="settings-fab" type="button" aria-label="打开设置" title="设置 API">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.65 1.65 0 0 0 15 19.4a1.65 1.65 0 0 0-1 .6V20a2 2 0 1 1-4 0v-.1a1.65 1.65 0 0 0-1-.6 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-.6-1H4a2 2 0 1 1 0-4h.1a1.65 1.65 0 0 0 .6-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-.6V4a2 2 0 1 1 4 0v.1a1.65 1.65 0 0 0 1 .6 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.14.34.35.65.6 1H20a2 2 0 1 1 0 4h-.1a1.65 1.65 0 0 0-.5 1Z" />
+        </svg>
+      </button>
+
+      <button id="quickChatButton" class="chat-fab" type="button" aria-label="打开聊天" title="聊天">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 12a8 8 0 0 1-8 8H7l-4 2 1.4-4.2A8 8 0 1 1 21 12Z" />
+          <path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01" />
+        </svg>
+      </button>
+
+      <button id="quickHistoryButton" class="history-fab" type="button" aria-label="查看历史" title="历史对话">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 8v5l3 2" />
+          <path d="M4.3 11a8 8 0 1 1 1.9 5.2" />
+          <path d="M4 16v-4h4" />
+        </svg>
+      </button>
+
+      <button id="petButton" class="pet-stage mood-idle" type="button" aria-label="桌宠">
+        <img id="petSprite" alt="" />
+        <div id="rig2dStage" class="rig2d-stage hidden" aria-hidden="true"></div>
+        <canvas id="live2dCanvas" class="live2d-canvas hidden" aria-hidden="true"></canvas>
+        <span id="live2dStatus" class="live2d-status hidden"></span>
+      </button>
+    </main>
+    <script src="./renderer.js"></script>
+  </body>
+</html>

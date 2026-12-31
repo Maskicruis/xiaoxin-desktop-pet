@@ -1,0 +1,9 @@
+{
+  "name": "wechat_send_message",
+  "type": "builtin",
+  "description": "发送微信消息的技能入口。默认只暴露能力，需要绑定 custom_wechat_send_message 才会真正发送。",
+  "parameters": {
+    "contact": "联系人或群聊名称",
+    "message": "要发送的内容"
+  }
+}
